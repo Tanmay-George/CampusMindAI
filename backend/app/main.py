@@ -1,10 +1,34 @@
 
+
 from fastapi import FastAPI
+
+from app.database import engine, Base
+from app import models
+
+from app.api import buildings
+from app.api import energy
+
+
+Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI(
     title="CampusMind AI API",
     description="Campus Energy Intelligence Platform",
     version="1.0.0"
+)
+
+
+app.include_router(
+    buildings.router,
+    prefix="/api/buildings",
+    tags=["Buildings"]
+)
+
+app.include_router(
+    energy.router,
+    prefix="/api/energy",
+    tags=["Energy"]
 )
 
 
@@ -22,3 +46,4 @@ def health():
         "status": "healthy",
         "application": "CampusMind AI"
     }
+from fastapi.middleware.cors import CORSMiddleware

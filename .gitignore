@@ -1,7 +1,23 @@
-﻿venv/
+﻿
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
 __pycache__/
-*.pyc
-.env
+*.py[cod]
 .pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Keep example configuration files
+!.env.example
+
+# Editor settings
 .vscode/
-backend/venv/
+
+# Operating system files
+.DS_Store
+Thumbs.db
