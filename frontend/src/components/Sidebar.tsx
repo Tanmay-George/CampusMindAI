@@ -1,4 +1,6 @@
 
+import { motion, useReducedMotion } from "framer-motion";
+import { motionTransitions } from "../motion";
 import {
   LayoutDashboard,
   Building2,
@@ -28,6 +30,8 @@ export default function Sidebar({
   activePage,
   onNavigate,
 }: SidebarProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -58,11 +62,25 @@ export default function Sidebar({
               type="button"
               className={`sidebar-link ${active ? "active" : ""}`}
               onClick={() => onNavigate(item.name)}
+              aria-label={item.name}
               aria-current={active ? "page" : undefined}
               style={{ animationDelay: `${index * 70}ms` }}
             >
-              <Icon size={19} strokeWidth={1.8} />
-              <span>{item.name}</span>
+              {active && (
+                <motion.span
+                  layoutId="campusmind-sidebar-active-highlight"
+                  className="sidebar-active-highlight"
+                  transition={
+                    prefersReducedMotion
+                      ? motionTransitions.reduced
+                      : motionTransitions.sidebarHighlight
+                  }
+                  aria-hidden="true"
+                />
+              )}
+
+              <Icon size={17} strokeWidth={1.8} />
+              <span className="sidebar-link-label">{item.name}</span>
 
               {active && (
                 <ChevronRight
