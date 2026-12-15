@@ -9,17 +9,23 @@ from fastapi import (
     UploadFile,
     File,
     Form,
-    HTTPException
+    HTTPException,
+    Query
 )
 
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import Building, EnergyReading
+from app.services.csv_processor import standardize_columns
 
 
 router = APIRouter()
 
+
+# ============================================================
+# 1. UPLOAD ENERGY CSV
+# ============================================================
 
 @router.post("/upload")
 async def upload_energy_csv(
@@ -28,12 +34,14 @@ async def upload_energy_csv(
     db: Session = Depends(get_db)
 ):
 
-    if not file.filename.lower().endswith(".csv"):
+    # Validate file extension
+    if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(
             status_code=400,
             detail="Please upload a CSV file"
         )
 
+    # Find the building
     building = db.query(Building).filter(
         Building.code == building_code
     ).first()
@@ -44,16 +52,43 @@ async def upload_energy_csv(
             detail="Building not found"
         )
 
+    # Read and process CSV
     try:
         contents = await file.read()
+
+        if not contents:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded CSV file is empty"
+            )
+
         df = pd.read_csv(BytesIO(contents))
+
+        if df.empty:
+            raise HTTPException(
+                status_code=400,
+                detail="CSV file contains no data rows"
+            )
+
+        # Standardize different CSV column names
+        df = standardize_columns(df)
+
+    except HTTPException:
+        raise
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 
     except Exception:
         raise HTTPException(
             status_code=400,
-            detail="Unable to read CSV file"
+            detail="Unable to read or process CSV file"
         )
 
+    # Required columns
     required_columns = [
         "Date",
         "Electricity_kW"
@@ -66,6 +101,7 @@ async def upload_energy_csv(
                 detail=f"Missing required column: {column}"
             )
 
+    # Optional columns
     optional_columns = [
         "Cooling load (kW)",
         "Heating load (kW)",
@@ -76,12 +112,14 @@ async def upload_energy_csv(
         if column not in df.columns:
             df[column] = 0
 
+    # Convert dates
     df["Date"] = pd.to_datetime(
         df["Date"],
         errors="coerce",
         utc=True
     )
 
+    # Convert energy values to numeric
     numeric_columns = [
         "Electricity_kW",
         "Cooling load (kW)",
@@ -95,24 +133,28 @@ async def upload_energy_csv(
             errors="coerce"
         )
 
+    # Validate dates
     if df["Date"].isna().any():
         raise HTTPException(
             status_code=400,
             detail="CSV contains invalid dates"
         )
 
+    # Validate numeric values
     if df[numeric_columns].isna().any().any():
         raise HTTPException(
             status_code=400,
             detail="CSV contains missing or invalid load values"
         )
 
+    # Reject negative values
     if (df[numeric_columns] < 0).any().any():
         raise HTTPException(
             status_code=400,
             detail="Energy load values cannot be negative"
         )
 
+    # Check existing timestamps for this building
     existing_timestamps = {
         timestamp
         for (timestamp,) in db.query(
@@ -124,10 +166,12 @@ async def upload_energy_csv(
 
     new_readings = []
 
+    # Prepare database records
     for _, row in df.iterrows():
 
         timestamp = row["Date"].to_pydatetime()
 
+        # Skip duplicate timestamps
         if timestamp in existing_timestamps:
             continue
 
@@ -150,14 +194,17 @@ async def upload_energy_csv(
             )
         )
 
+        # Prevent duplicates within the same CSV
         existing_timestamps.add(timestamp)
 
+    # Save records to PostgreSQL
     try:
         db.add_all(new_readings)
         db.commit()
 
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to save energy readings"
@@ -171,8 +218,10 @@ async def upload_energy_csv(
         "skipped_duplicates": len(df) - len(new_readings)
     }
 
-from fastapi import Query
 
+# ============================================================
+# 2. GET ENERGY HISTORY
+# ============================================================
 
 @router.get("/history")
 def get_energy_history(
@@ -181,6 +230,7 @@ def get_energy_history(
     db: Session = Depends(get_db)
 ):
 
+    # Find building
     building = db.query(Building).filter(
         Building.code == building_code
     ).first()
@@ -191,6 +241,7 @@ def get_energy_history(
             detail="Building not found"
         )
 
+    # Retrieve energy readings
     readings = db.query(EnergyReading).filter(
         EnergyReading.building_id == building.id
     ).order_by(
@@ -213,3 +264,4 @@ def get_energy_history(
             for reading in readings
         ]
     }
+
