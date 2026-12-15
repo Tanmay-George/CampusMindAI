@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Brain,
@@ -10,6 +9,7 @@ import {
   ArrowRight,
   Building2,
   Clock,
+  Compass,
 } from "lucide-react";
 import "./Investigation.css";
 
@@ -94,200 +94,194 @@ function Investigation() {
 
   return (
     <div className="investigation-page">
-      <div className="investigation-header">
+      <header className="investigation-header">
         <div>
-          <span className="investigation-eyebrow">
-            CAMPUS INTELLIGENCE
-          </span>
-          <h1>AI Investigation</h1>
+          <p className="investigation-eyebrow">CAMPUSMIND AI / ANALYSIS WORKSPACE</p>
+          <h1>
+            AI <em>Investigation</em>
+          </h1>
           <p>
-            Explore unusual energy patterns, understand possible causes
-            and identify appropriate next steps.
+            Follow an unusual energy record from observed use to possible causes
+            and practical next steps.
           </p>
         </div>
 
         <div className="investigation-ai-status">
-          <Brain size={18} />
-          Investigation Workspace
+          <span className="investigation-status-mark"><Brain size={15} aria-hidden="true" /></span>
+          Investigation workspace
         </div>
+      </header>
+
+      <div className="investigation-demo-notice" role="note">
+        <Activity size={15} aria-hidden="true" />
+        <span>
+          DEMO MODE — These are illustrative records and rule-based explanations,
+          not live AI-generated investigations.
+        </span>
       </div>
 
-      <div className="investigation-demo-notice">
-        DEMO MODE — These are illustrative records and rule-based
-        explanations, not live AI-generated investigations.
-      </div>
-
-      <div className="investigation-overview">
-        <div className="investigation-overview-card">
-          <div className="investigation-icon">
-            <AlertTriangle />
-          </div>
+      <section className="investigation-overview" aria-label="Investigation summary">
+        <article className="investigation-overview-card">
+          <span className="investigation-icon"><AlertTriangle size={17} aria-hidden="true" /></span>
           <div>
-            <span>Available Records</span>
+            <span>Available records</span>
             <h2>{investigationRecords.length}</h2>
           </div>
-        </div>
-
-        <div className="investigation-overview-card">
-          <div className="investigation-icon">
-            <Activity />
-          </div>
+        </article>
+        <article className="investigation-overview-card">
+          <span className="investigation-icon"><Activity size={17} aria-hidden="true" /></span>
           <div>
-            <span>High Severity</span>
-            <h2>
-              {investigationRecords.filter(
-                (record) => record.severity === "High"
-              ).length}
-            </h2>
+            <span>High severity</span>
+            <h2>{investigationRecords.filter((record) => record.severity === "High").length}</h2>
           </div>
-        </div>
-
-        <div className="investigation-overview-card">
-          <div className="investigation-icon">
-            <Lightbulb />
-          </div>
+        </article>
+        <article className="investigation-overview-card">
+          <span className="investigation-icon"><Lightbulb size={17} aria-hidden="true" /></span>
           <div>
             <span>Recommendations</span>
             <h2>{investigationRecords.length}</h2>
           </div>
-        </div>
-      </div>
+        </article>
+      </section>
 
-      <div className="investigation-workspace">
-        <section className="investigation-records">
+      <section className="investigation-workspace" aria-label="Investigation workspace">
+        <aside className="investigation-records" aria-labelledby="investigation-records-title">
           <div className="investigation-section-heading">
             <div>
-              <h2>Investigation Records</h2>
+              <p className="investigation-eyebrow">RECORD INDEX</p>
+              <h2 id="investigation-records-title">Investigations</h2>
               <p>Select a record to examine its details.</p>
             </div>
+            <span className="investigation-record-count">{filteredRecords.length}</span>
           </div>
 
-          <div className="investigation-search">
-            <Search size={17} />
+          <label className="investigation-search">
+            <Search size={16} aria-hidden="true" />
             <input
+              type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search building or energy type..."
+              aria-label="Search investigation records"
             />
-          </div>
+          </label>
 
           <div className="investigation-record-list">
             {filteredRecords.map((record) => (
               <button
                 key={record.id}
-                className={`investigation-record ${
-                  selectedId === record.id ? "selected" : ""
-                }`}
+                type="button"
+                className={`investigation-record ${selectedId === record.id ? "selected" : ""}`}
                 onClick={() => setSelectedId(record.id)}
+                aria-pressed={selectedId === record.id}
               >
                 <div className="investigation-record-top">
                   <span className="investigation-record-building">
-                    <Building2 size={16} />
+                    <Building2 size={14} aria-hidden="true" />
                     {record.building}
                   </span>
-                  <span
-                    className={`investigation-severity ${record.severity.toLowerCase()}`}
-                  >
+                  <span className={`investigation-severity ${record.severity.toLowerCase()}`}>
+                    <span />
                     {record.severity}
                   </span>
                 </div>
 
                 <div className="investigation-record-bottom">
                   <span>{record.energyType}</span>
-                  <span>
-                    <Clock size={13} />
-                    {record.date}
-                  </span>
+                  <span><Clock size={12} aria-hidden="true" />{record.date}</span>
                 </div>
 
                 <div className="investigation-record-action">
-                  Examine record <ArrowRight size={14} />
+                  <span>Examine record {String(record.id).padStart(2, "0")}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
                 </div>
               </button>
             ))}
 
             {filteredRecords.length === 0 && (
-              <p className="investigation-empty">
+              <p className="investigation-empty" role="status">
                 No matching records found.
               </p>
             )}
           </div>
-        </section>
+        </aside>
 
-        <section className="investigation-details">
+        <section className="investigation-details" aria-live="polite">
           {!selectedRecord ? (
             <div className="investigation-placeholder">
               <div className="investigation-placeholder-icon">
-                <Brain size={35} />
+                <Compass size={24} strokeWidth={1.5} aria-hidden="true" />
               </div>
-              <h2>Investigation Workspace</h2>
+              <p className="investigation-eyebrow">ANALYTICAL BRIEFING</p>
+              <h2>Choose a record to begin.</h2>
               <p>
-                Select an anomaly record on the left to view its
-                consumption comparison, possible causes and recommended
-                actions.
+                Select an anomaly in the record index to review its consumption
+                comparison, possible causes and recommended actions.
               </p>
+              <span className="investigation-placeholder-rule" />
             </div>
           ) : (
-            <>
-              <div className="investigation-section-heading">
+            <article className="investigation-detail-content" key={selectedRecord.id}>
+              <div className="investigation-detail-header">
                 <div>
-                  <span className="investigation-eyebrow">
-                    SELECTED INVESTIGATION
-                  </span>
+                  <p className="investigation-eyebrow">SELECTED INVESTIGATION / {String(selectedRecord.id).padStart(2, "0")}</p>
                   <h2>{selectedRecord.building}</h2>
-                  <p>{selectedRecord.energyType} consumption</p>
+                  <p className="investigation-detail-subtitle">{selectedRecord.energyType} consumption · {selectedRecord.date}</p>
                 </div>
-                <span
-                  className={`investigation-severity ${selectedRecord.severity.toLowerCase()}`}
-                >
-                  {selectedRecord.severity}
+                <span className={`investigation-severity ${selectedRecord.severity.toLowerCase()}`}>
+                  <span />
+                  {selectedRecord.severity} severity
                 </span>
               </div>
 
-              <div className="investigation-comparison">
-                <div>
-                  <span>Actual Consumption</span>
-                  <h2>{selectedRecord.actual}</h2>
+              <section className="investigation-comparison" aria-label="Consumption comparison">
+                <div className="investigation-comparison-item">
+                  <span>Actual consumption</span>
+                  <h3>{selectedRecord.actual}<small>kWh</small></h3>
                 </div>
-                <div>
-                  <span>Expected Consumption</span>
-                  <h2>{selectedRecord.expected}</h2>
+                <div className="investigation-comparison-divider" aria-hidden="true" />
+                <div className="investigation-comparison-item">
+                  <span>Expected consumption</span>
+                  <h3>{selectedRecord.expected}<small>kWh</small></h3>
                 </div>
-                <div>
+                <div className="investigation-comparison-difference">
                   <span>Difference</span>
-                  <h2 className="investigation-difference">
-                    +{selectedRecord.actual - selectedRecord.expected}
-                  </h2>
+                  <strong>+{selectedRecord.actual - selectedRecord.expected}<small>kWh</small></strong>
                 </div>
-              </div>
+              </section>
 
-              <div className="investigation-analysis-card">
-                <div className="investigation-analysis-heading">
-                  <Brain size={19} />
-                  <h3>Investigation Summary</h3>
-                </div>
-                <p>{selectedRecord.cause}</p>
-              </div>
+              <div className="investigation-analysis-grid">
+                <section className="investigation-analysis-card">
+                  <div className="investigation-analysis-heading">
+                    <span className="investigation-analysis-icon"><Brain size={16} aria-hidden="true" /></span>
+                    <div>
+                      <p className="investigation-eyebrow">INTERPRETATION</p>
+                      <h3>Investigation summary</h3>
+                    </div>
+                  </div>
+                  <p>{selectedRecord.cause}</p>
+                </section>
 
-              <div className="investigation-analysis-card recommendation">
-                <div className="investigation-analysis-heading">
-                  <Lightbulb size={19} />
-                  <h3>Recommended Actions</h3>
-                </div>
-                <p>{selectedRecord.recommendation}</p>
+                <section className="investigation-analysis-card recommendation">
+                  <div className="investigation-analysis-heading">
+                    <span className="investigation-analysis-icon"><Lightbulb size={16} aria-hidden="true" /></span>
+                    <div>
+                      <p className="investigation-eyebrow">NEXT STEPS</p>
+                      <h3>Recommended actions</h3>
+                    </div>
+                  </div>
+                  <p>{selectedRecord.recommendation}</p>
+                </section>
               </div>
 
               <div className="investigation-context">
-                <Zap size={17} />
-                <span>
-                  Investigation based on the illustrative record dated{" "}
-                  {selectedRecord.date}.
-                </span>
+                <Zap size={14} aria-hidden="true" />
+                <span>Based on the illustrative record dated {selectedRecord.date}.</span>
               </div>
-            </>
+            </article>
           )}
         </section>
-      </div>
+      </section>
     </div>
   );
 }

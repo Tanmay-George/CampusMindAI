@@ -1,4 +1,3 @@
-
 import {
   Search,
   Bell,
@@ -6,17 +5,25 @@ import {
   Activity,
 } from "lucide-react";
 
-export default function Header() {
+type HeaderProps = {
+  activePage: string;
+};
+
+export default function Header({ activePage }: HeaderProps) {
+  const pageTitle = activePage === "Overview" ? "Campus Overview" : activePage;
+
   return (
     <header className="top-header">
       <div className="header-heading">
-        <p>WORKSPACE <span>/</span> CAMPUS INTELLIGENCE</p>
-        <h2>Campus Overview</h2>
+        <p>
+          CAMPUSMIND AI <span>/</span> WORKSPACE
+        </p>
+        <h2>{pageTitle}</h2>
       </div>
 
       <div className="header-actions">
         <div className="header-search">
-          <Search size={16} />
+          <Search size={16} aria-hidden="true" />
           <input
             type="search"
             placeholder="Search campus..."
@@ -27,7 +34,7 @@ export default function Header() {
 
         <div className="header-live-status">
           <span className="status-dot" />
-          <Activity size={15} />
+          <Activity size={15} aria-hidden="true" />
           <span>System online</span>
         </div>
 
@@ -40,7 +47,7 @@ export default function Header() {
           <span className="notification-dot" />
         </button>
 
-        <button type="button" className="header-profile">
+        <button type="button" className="header-profile" aria-label="CampusMind AI profile">
           <span className="profile-avatar">CM</span>
           <ChevronDown size={15} />
         </button>

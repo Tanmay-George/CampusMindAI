@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   Building2,
@@ -9,6 +8,7 @@ import {
   Zap,
   ChevronRight,
 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 
 const menu = [
   { name: "Overview", icon: LayoutDashboard },
@@ -28,6 +28,8 @@ export default function Sidebar({
   activePage,
   onNavigate,
 }: SidebarProps) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -58,9 +60,25 @@ export default function Sidebar({
               type="button"
               className={`sidebar-link ${active ? "active" : ""}`}
               onClick={() => onNavigate(item.name)}
+              aria-label={item.name}
+              title={item.name}
               aria-current={active ? "page" : undefined}
               style={{ animationDelay: `${index * 70}ms` }}
             >
+              {active && (
+                <motion.span
+                  layoutId="sidebar-active-glide"
+                  className="sidebar-active-glide"
+                  initial={false}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: "tween", duration: 0.32, ease: "easeOut" }
+                  }
+                  aria-hidden="true"
+                />
+              )}
+
               <Icon size={19} strokeWidth={1.8} />
               <span>{item.name}</span>
 
@@ -68,6 +86,7 @@ export default function Sidebar({
                 <ChevronRight
                   size={16}
                   className="sidebar-chevron"
+                  aria-hidden="true"
                 />
               )}
             </button>
