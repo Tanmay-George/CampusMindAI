@@ -52,6 +52,8 @@ Swagger: `http://127.0.0.1:8000/docs`
 
 Health: `http://127.0.0.1:8000/api/health`
 
+Swagger UI is served at `/docs`; the live OpenAPI JSON is at `/openapi.json`. A checked-in schema snapshot is available as [`openapi.json`](openapi.json). From `backend/`, regenerate it with `python export_openapi.py`; the exporter defaults to in-memory SQLite for schema generation and does not connect to PostgreSQL.
+
 The startup lifespan creates missing tables for this prototype. Use Alembic migrations before changing an already deployed schema. `backend/seed_buildings.py` can add the five sample building records; they are examples, not real campus inventory.
 
 ## Environment variables
