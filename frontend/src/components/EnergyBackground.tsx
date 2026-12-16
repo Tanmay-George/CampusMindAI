@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from "react";
 
 type WaveLayer = {
@@ -24,11 +23,28 @@ const waveSettings = [
 ];
 
 export default function EnergyBackground() {
+  const svgElement = useRef<SVGSVGElement | null>(null);
   const layers = useRef<WaveLayer[]>([]);
   const pointer = useRef({ x: 0, y: 0 });
   const animationFrame = useRef<number | null>(null);
 
   useEffect(() => {
+    layers.current = Array.from(
+      svgElement.current?.querySelectorAll<SVGGElement>(".wave-layer") ?? []
+    ).map((element) => ({
+      element,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      scaleX: 1,
+      scaleY: 1,
+      vx: 0,
+      vy: 0,
+      vr: 0,
+      vsx: 0,
+      vsy: 0,
+    }));
+
     const handleMouseMove = (event: MouseEvent) => {
       pointer.current = {
         x: (event.clientX / window.innerWidth - 0.5) * 2,
@@ -99,28 +115,9 @@ export default function EnergyBackground() {
     };
   }, []);
 
-  const setLayer = (index: number) => (element: SVGGElement | null) => {
-    if (!layers.current[index]) {
-      layers.current[index] = {
-        element,
-        x: 0,
-        y: 0,
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-        vx: 0,
-        vy: 0,
-        vr: 0,
-        vsx: 0,
-        vsy: 0,
-      };
-    } else {
-      layers.current[index].element = element;
-    }
-  };
-
   return (
     <svg
+      ref={svgElement}
       className="energy-flow"
       viewBox="0 0 1440 900"
       preserveAspectRatio="none"
@@ -156,7 +153,7 @@ export default function EnergyBackground() {
         </filter>
       </defs>
 
-      <g ref={setLayer(0)} className="wave-layer wave-glow">
+      <g className="wave-layer wave-glow">
         <path
           d="M-250 650 C100 490 260 750 590 625 S1050 470 1690 650 L1690 1050 L-250 1050 Z"
           fill="#ff174d"
@@ -165,28 +162,28 @@ export default function EnergyBackground() {
         />
       </g>
 
-      <g ref={setLayer(1)} className="wave-layer wave-back">
+      <g className="wave-layer wave-back">
         <path
           d="M-250 610 C100 480 290 690 600 590 S1100 440 1690 610 L1690 1050 L-250 1050 Z"
           fill="url(#waveBack)"
         />
       </g>
 
-      <g ref={setLayer(2)} className="wave-layer wave-middle">
+      <g className="wave-layer wave-middle">
         <path
           d="M-250 700 C100 560 310 790 650 680 S1120 530 1690 700 L1690 1050 L-250 1050 Z"
           fill="url(#waveMiddle)"
         />
       </g>
 
-      <g ref={setLayer(3)} className="wave-layer wave-front">
+      <g className="wave-layer wave-front">
         <path
           d="M-250 765 C130 620 360 850 700 750 S1170 620 1690 755 L1690 1050 L-250 1050 Z"
           fill="url(#waveFront)"
         />
       </g>
 
-      <g ref={setLayer(4)} className="wave-layer wave-highlight">
+      <g className="wave-layer wave-highlight">
         <path
           d="M-250 765 C130 620 360 850 700 750 S1170 620 1690 755"
           fill="none"

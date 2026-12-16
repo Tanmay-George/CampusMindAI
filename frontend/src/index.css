@@ -1505,3 +1505,55 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+.buildings-page .stats-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sample-dot.sample-dot-live {
+  background: #71d9b1;
+  box-shadow: 0 0 10px rgba(113, 217, 177, .6);
+}
+
+.sample-dot.sample-dot-error {
+  background: #f57070;
+  box-shadow: 0 0 10px rgba(245, 112, 112, .6);
+}
+
+.building-metrics > div strong,
+.building-energy strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.building-retry-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 82, 121, .35);
+  border-radius: 9px;
+  background: rgba(255, 82, 121, .08);
+  color: #ff7593;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.building-retry-button:hover {
+  background: rgba(255, 82, 121, .16);
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .buildings-page .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .buildings-page .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

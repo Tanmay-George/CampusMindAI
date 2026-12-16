@@ -2,6 +2,14 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Configure the backend API
+
+Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the FastAPI server origin (without a trailing slash). The Buildings page requests `GET /api/buildings/` from that base URL. Restart the Vite dev server after changing the environment file.
+
+```sh
+cp .env.example .env.local
+```
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
